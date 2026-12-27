@@ -27,7 +27,7 @@ const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURICompo
 
         <div class="skills-box">
           <h2 class="skills-title">Tools I work with</h2>
-          <p class="skills-hint">Select a tool to see what it's used for.</p>
+          <p class="skills-hint">Tap a tool to see my take on it.</p>
           <div class="skill-buttons" role="group" aria-label="Tools">
             {skills.map((s, i) => (
               <button class="tag skill-btn" type="button" data-index={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.name}</button>
@@ -35,7 +35,7 @@ const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURICompo
           </div>
           <div class="skill-detail card" aria-live="polite">
             <p class="skill-name" id="skill-name">{skills[0].name}</p>
-            <p id="skill-use">{skills[0].use}</p>
+            <p id="skill-use">{skills[0].tagline}</p>
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@ const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURICompo
         const s = skills[Number(b.dataset.index)];
         buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         if (name) name.textContent = s.name;
-        if (use) use.textContent = s.use;
+        if (use) use.textContent = s.tagline;
       })
     );
   </script>

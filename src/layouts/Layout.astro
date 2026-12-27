@@ -60,11 +60,22 @@ const image = new URL(`${base}images/dev-king.jpg`, Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
     <Nav current={current} />
     <slot />
     <Footer />
     <BackToTop />
     <script>
+      // Scroll progress bar
+      const fill = document.getElementById('progress-fill');
+      const updateProgress = () => {
+        if (!fill) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        fill.style.width = max > 0 ? `${(window.scrollY / max) * 100}%` : '0%';
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
       // Scroll reveal: adds .in to .reveal elements as they enter the viewport.
       const items = document.querySelectorAll('.reveal');
       if ('IntersectionObserver' in window) {

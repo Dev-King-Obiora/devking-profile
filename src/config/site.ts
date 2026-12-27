@@ -40,12 +40,36 @@ export const projects: {
   },
 ];
 
-export const skills: { name: string; use: string }[] = [
-  { name: 'HTML', use: 'Structure and meaning of web pages, the foundation everything else sits on.' },
-  { name: 'CSS', use: 'Layout, styling and responsive design that adapts to any screen size.' },
-  { name: 'JavaScript', use: 'Interactivity in the browser: forms, menus, animations and live updates.' },
-  { name: 'TypeScript', use: 'Typed JavaScript that catches mistakes early in larger codebases.' },
-  { name: 'Node.js', use: 'Server-side JavaScript for APIs, backends and the logic behind a product.' },
-  { name: 'Git', use: 'Version control for tracking changes and working safely with others.' },
-  { name: 'Astro', use: 'Fast, component-based websites that ship very little JavaScript.' },
+export const skills: { name: string; tagline: string }[] = [
+  { name: 'HTML', tagline: 'The skeleton of every page.' },
+  { name: 'CSS', tagline: 'Where the design comes alive.' },
+  { name: 'JavaScript', tagline: 'Makes things move.' },
+  { name: 'TypeScript', tagline: 'JavaScript with guardrails.' },
+  { name: 'Node.js', tagline: 'JavaScript on the server.' },
+  { name: 'Git', tagline: 'Time travel for your code.' },
+  { name: 'Astro', tagline: 'Fast sites, minimal baggage.' },
 ];
+
+export const milestones: { title: string; note: string }[] = [
+  { title: 'Started learning web development', note: 'HTML, CSS and JavaScript fundamentals, building small pages and layouts.' },
+  { title: 'Moved into backend work', note: 'Node.js for servers, routes and the logic behind a product.' },
+  { title: 'Built Maison Noir', note: 'A restaurant ordering site with a frontend and a Node.js backend.' },
+  { title: 'Built KnexaAI', note: 'An AI tutor web app, now live for learners to use.' },
+  { title: 'Next: a full-stack role', note: 'Open to full-time and remote opportunities.' },
+];
+
+export const snippets: { label: string; code: string }[] = [
+  {
+    label: 'JavaScript',
+    code: `const greet = (name) => \`Hello, \${name}!\`;\nconsole.log(greet('world'));`,
+  },
+  {
+    label: 'Node.js',
+    code: `import http from 'node:http';\n\nhttp\n  .createServer((req, res) => res.end('Hello'))\n  .listen(3000);`,
+  },
+  {
+    label: 'CSS',
+    code: `.card {\n  border-radius: 16px;\n  transition: transform 0.25s ease;\n}\n.card:hover {\n  transform: translateY(-4px);\n}`,
+  },
+];
+

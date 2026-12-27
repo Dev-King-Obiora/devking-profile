@@ -1,0 +1,55 @@
+---
+import { milestones } from '../config/site';
+---
+<ol class="timeline" aria-label="My journey">
+  {milestones.map((m, i) => (
+    <li class="tl-item reveal">
+      <button class="tl-btn" type="button" aria-expanded="false" aria-controls={`tl-note-${i}`}>
+        <span class="tl-dot" aria-hidden="true"></span>
+        <span class="tl-title">{m.title}</span>
+        <span class="tl-chev" aria-hidden="true">+</span>
+      </button>
+      <div class="tl-note" id={`tl-note-${i}`} hidden>
+        <p>{m.note}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.tl-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      const note = document.getElementById(btn.getAttribute('aria-controls') || '');
+      if (note) note.hidden = open;
+      const chev = btn.querySelector('.tl-chev');
+      if (chev) chev.textContent = open ? '+' : '–';
+    });
+  });
+</script>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; max-width: 760px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px;
+    background: linear-gradient(var(--accent-2), var(--accent), transparent);
+  }
+  .tl-item { position: relative; margin-bottom: 14px; }
+  .tl-btn {
+    width: 100%; display: flex; align-items: center; gap: 14px; text-align: left;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; color: var(--text); font: inherit; cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .tl-btn:hover { border-color: var(--accent-2); transform: translateX(4px); box-shadow: 0 10px 30px -18px var(--accent-2); }
+  .tl-dot {
+    position: absolute; left: -28px; top: 22px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--accent-2); box-shadow: 0 0 14px var(--accent-2);
+  }
+  .tl-title { flex: 1; font-weight: 600; }
+  .tl-chev { color: var(--accent); font-size: 1.3rem; line-height: 1; width: 22px; text-align: center; }
+  .tl-note { padding: 12px 18px 4px; color: var(--muted); animation: rise 0.3s ease; }
+  .tl-note[hidden] { display: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+</style>

@@ -1,0 +1,67 @@
+---
+import { snippets } from '../config/site';
+---
+<div class="code card" id="code">
+  <div class="code-tabs" role="tablist" aria-label="Code examples">
+    {snippets.map((s, i) => (
+      <button class="code-tab" role="tab" type="button" aria-selected={i === 0 ? 'true' : 'false'} data-index={i}>{s.label}</button>
+    ))}
+  </div>
+  <pre class="code-body"><code id="code-text">{snippets[0].code}</code></pre>
+  <div class="code-foot">
+    <button class="btn btn-ghost btn-small" type="button" id="copy-code">Copy code</button>
+    <span id="copy-note" role="status" aria-live="polite"></span>
+  </div>
+</div>
+
+<script define:vars={{ snippets }}>
+  const tabs = Array.from(document.querySelectorAll('.code-tab'));
+  const text = document.getElementById('code-text');
+  const copyBtn = document.getElementById('copy-code');
+  const note = document.getElementById('copy-note');
+  let current = 0;
+
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      current = Number(t.dataset.index);
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      if (text) text.textContent = snippets[current].code;
+      if (note) note.textContent = '';
+    })
+  );
+
+  copyBtn?.addEventListener('click', async () => {
+    const code = snippets[current].code;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(code);
+      ok = true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+    }
+    if (note) {
+      note.textContent = ok ? 'Copied to clipboard!' : 'Copy failed. Select the code and copy it manually.';
+      setTimeout(() => { if (note) note.textContent = ''; }, 2000);
+    }
+  });
+</script>
+
+<style>
+  .code { padding: 0; overflow: hidden; }
+  .code:hover { transform: none; box-shadow: none; }
+  .code-tabs { display: flex; gap: 6px; padding: 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); flex-wrap: wrap; }
+  .code-tab {
+    font: inherit; font-size: 0.88rem; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--muted); border: 1px solid transparent; transition: all 0.2s;
+  }
+  .code-tab:hover { color: var(--text); }
+  .code-tab[aria-selected='true'] { background: var(--accent); color: #141414; }
+  .code-body { margin: 0; padding: 22px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; line-height: 1.7; color: var(--text); background: var(--bg-2); }
+  .code-foot { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-top: 1px solid var(--border); }
+  #copy-note { color: var(--accent-2); font-size: 0.88rem; }
+</style>

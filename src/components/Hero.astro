@@ -1,5 +1,6 @@
 ---
 import { site } from '../config/site';
+import LocalTime from './LocalTime.astro';
 const base = import.meta.env.BASE_URL;
 const roles = ['Full-Stack Developer', 'Frontend Engineer', 'Backend Developer'];
 ---
@@ -9,6 +10,7 @@ const roles = ['Full-Stack Developer', 'Frontend Engineer', 'Backend Developer']
     <img class="avatar" src={`${base}images/dev-king.jpg`} alt="Portrait of Dev King, full-stack developer" width="900" height="900" fetchpriority="high" />
   </figure>
   <div class="hero-text reveal">
+    <LocalTime />
     <p class="eyebrow">Hello, I'm {site.name}</p>
     <h1>Building thoughtful products, <span class="accent">from interface to server.</span></h1>
     <p class="role">I work as a <span class="typed" id="typed" data-roles={JSON.stringify(roles)}>{roles[0]}</span><span class="caret" aria-hidden="true">|</span></p>

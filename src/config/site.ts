@@ -1,12 +1,11 @@
 // Central place for personal details and service keys.
-// EmailJS: the PUBLIC key, service ID and template ID are safe in front-end code.
-// Never put the PRIVATE key here.
+// EmailJS: only the PUBLIC key, service ID and template ID belong here. Never the private key.
 export const site = {
   name: 'Dev King',
   role: 'Full-Stack Developer',
   email: 'Kingobiora16@gmail.com',
   whatsappNumber: '2348168199487',
-  whatsappMessage: "Hi Dev, I found your portfolio and would like to talk.",
+  whatsappMessage: 'Hi Dev, I found your portfolio and would like to talk.',
   socials: {
     github: 'https://github.com/Dev-King-Obiora',
     instagram: 'https://www.instagram.com/dekingobiora',
@@ -20,21 +19,40 @@ export const emailjs = {
   templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
 };
 
-export const projects = [
+export type Category = 'Frontend' | 'Full-Stack' | 'Backend';
+
+export const projects: {
+  title: string;
+  category: Category;
+  summary: string;
+  tags: string[];
+  href: string;
+  cta: string;
+}[] = [
   {
     title: 'KnexaAI',
+    category: 'Full-Stack',
     summary: 'An AI tutor for learners, with guided lessons, subject screens and exam-style practice.',
-    tags: ['Full-Stack', 'AI', 'Web App'],
+    tags: ['React', 'Node.js', 'AI', 'Web App'],
     href: 'https://knexa-ai.vercel.app/',
     cta: 'View live site',
   },
   {
     title: 'Maison Noir',
-    summary: 'A restaurant ordering website with a frontend and Node.js backend, built as a full-stack portfolio project.',
+    category: 'Full-Stack',
+    summary: 'A restaurant ordering website with a frontend and a Node.js backend, built as a full-stack portfolio project.',
     tags: ['HTML', 'CSS', 'JavaScript', 'Node.js'],
     href: '',
     cta: '',
   },
 ];
 
-export const skills = ['HTML', 'CSS', 'JavaScript', 'Node.js', 'Git', 'Astro'];
+export const skills: { name: string; use: string }[] = [
+  { name: 'HTML', use: 'Structure and meaning of web pages, the foundation everything else sits on.' },
+  { name: 'CSS', use: 'Layout, styling and responsive design that adapts to any screen size.' },
+  { name: 'JavaScript', use: 'Interactivity in the browser: forms, menus, animations and live updates.' },
+  { name: 'TypeScript', use: 'Typed JavaScript that catches mistakes early in larger codebases.' },
+  { name: 'Node.js', use: 'Server-side JavaScript for APIs, backends and the logic behind a product.' },
+  { name: 'Git', use: 'Version control for tracking changes and working safely with others.' },
+  { name: 'Astro', use: 'Fast, component-based websites that ship very little JavaScript.' },
+];

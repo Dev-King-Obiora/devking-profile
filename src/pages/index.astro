@@ -1,22 +1,77 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Nav from '../components/Nav.astro';
+import Intro from '../components/Intro.astro';
 import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Work from '../components/Work.astro';
-import Skills from '../components/Skills.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+import { projects, site } from '../config/site';
+const base = import.meta.env.BASE_URL;
+const featured = projects[0];
+const techTicker = ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Astro', 'Git', 'REST APIs', 'Responsive design'];
 ---
-<Layout>
-  <div id="top"></div>
-  <Nav />
+<Layout current="home">
+  <Intro />
   <main id="main">
     <Hero />
-    <About />
-    <Work />
-    <Skills />
-    <Contact />
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        {[...techTicker, ...techTicker].map((t) => <span>{t}</span>)}
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <p class="eyebrow reveal">Featured</p>
+        <h2 class="section-title reveal">A project I'm proud of</h2>
+        <article class="card featured reveal">
+          <div>
+            <h3>{featured.title}</h3>
+            <p class="featured-summary">{featured.summary}</p>
+            <div class="tags">{featured.tags.map((t) => <span class="tag">{t}</span>)}</div>
+          </div>
+          <div class="featured-actions">
+            <a class="btn btn-primary" href={featured.href} target="_blank" rel="noopener noreferrer">{featured.cta} <span aria-hidden="true">→</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="btn btn-ghost" href={`${base}projects/`}>All projects</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container about">
+        <div class="reveal">
+          <p class="eyebrow">About</p>
+          <h2 class="section-title">A developer who cares about the details.</h2>
+        </div>
+        <div class="reveal">
+          <p>I'm a full-stack developer who works across the whole product: the interface people see, the logic behind it, and the server that keeps it running. I like clean code, clear structure and interfaces that feel effortless to use.</p>
+          <p style="margin-top: 16px;">I'm open to freelance work and full-time roles, including remote opportunities.</p>
+          <div class="actions" style="margin-top: 28px;">
+            <a class="btn btn-ghost" href={`${base}contact/`}>Let's talk</a>
+            <a class="btn btn-ghost" href={site.socials.github} target="_blank" rel="noopener noreferrer">GitHub <span class="sr-only">(opens in a new tab)</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
-  <Footer />
 </Layout>
+
+<style>
+  .ticker { overflow: hidden; border-block: 1px solid var(--border); background: var(--bg-2); padding: 18px 0; }
+  .ticker-track { display: flex; gap: 48px; width: max-content; animation: scroll 28s linear infinite; }
+  .ticker-track span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 0.95rem; white-space: nowrap; }
+  .ticker-track span::before { content: '◆'; color: var(--accent); margin-right: 48px; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  .featured { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; margin-top: 40px; }
+  .featured h3 { font-size: 2rem; margin-bottom: 12px; }
+  .featured-summary { margin-bottom: 20px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .featured-actions { display: flex; flex-direction: column; gap: 12px; }
+  .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; }
+  .about p { font-size: 1.05rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 860px) {
+    .featured, .about { grid-template-columns: 1fr; gap: 28px; }
+  }
+</style>

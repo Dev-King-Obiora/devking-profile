@@ -1,21 +1,26 @@
 ---
 import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
 import { site } from '../config/site';
 
 interface Props {
   title?: string;
   description?: string;
+  current?: 'home' | 'projects' | 'contact';
 }
 const {
   title = `${site.name} · ${site.role}`,
   description = 'Dev King is a full-stack developer building fast, accessible and beautifully engineered web applications.',
+  current = 'home',
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const canonical = new URL(base, Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(`${base}images/dev-king.jpg`, Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -32,9 +37,18 @@ const image = new URL(`${base}images/dev-king.jpg`, Astro.site);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script is:inline>
+      // Apply saved theme before paint to avoid a flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        } catch (e) {}
+      })();
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Person',
@@ -46,14 +60,21 @@ const image = new URL(`${base}images/dev-king.jpg`, Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <Nav current={current} />
     <slot />
+    <Footer />
+    <BackToTop />
+    <script>
+      // Scroll reveal: adds .in to .reveal elements as they enter the viewport.
+      const items = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+        }, { threshold: 0.12 });
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('in'));
+      }
+    </script>
   </body>
 </html>
-
-<style is:global>
-  .skip-link {
-    position: absolute; left: -999px; top: 8px; background: var(--accent); color: #141414;
-    padding: 8px 14px; border-radius: 8px; z-index: 100;
-  }
-  .skip-link:focus { left: 12px; }
-</style>

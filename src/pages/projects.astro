@@ -1,0 +1,179 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { projects } from '../config/site';
+const filters = ['All', 'Frontend', 'Full-Stack', 'Backend'];
+---
+<Layout title="Projects · Dev King" description="Selected projects by Dev King, a full-stack developer." current="projects">
+  <main id="main">
+    <section class="page-hero container">
+      <p class="eyebrow">Portfolio</p>
+      <h1 class="page-title">Projects</h1>
+      <p class="section-lead">Search by name or technology, or filter by the kind of work. Open any card for details.</p>
+
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Search projects</span>
+          <input id="search" type="search" placeholder="Search name or tech, e.g. React" autocomplete="off" />
+        </label>
+        <div class="filters" role="group" aria-label="Filter by category">
+          {filters.map((f, i) => (
+            <button class="filter btn btn-ghost btn-small" type="button" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>
+          ))}
+        </div>
+      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+    </section>
+
+    <section class="container grid-wrap">
+      <div class="grid" id="grid">
+        {projects.map((p) => (
+          <article class="card project" data-category={p.category} data-search={`${p.title} ${p.summary} ${p.tags.join(' ')}`.toLowerCase()}>
+            <p class="cat-label">{p.category}</p>
+            <h2 class="project-title">{p.title}</h2>
+            <p class="summary">{p.summary}</p>
+            <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+            <div class="project-actions">
+              <button class="btn btn-ghost btn-small details-btn" type="button" data-title={p.title} data-summary={p.summary} data-tags={p.tags.join(', ')} data-href={p.href} data-cta={p.cta}>
+                Details
+              </button>
+              {p.href && (
+                <a class="btn btn-primary btn-small" href={p.href} target="_blank" rel="noopener noreferrer">{p.cta}<span class="sr-only"> (opens in a new tab)</span></a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="empty" id="empty" hidden>No projects match that search. Try another word or reset the filter.</p>
+    </section>
+
+    <dialog id="detail" class="detail" aria-labelledby="detail-title">
+      <div class="detail-inner">
+        <button class="close" type="button" id="close-detail" aria-label="Close details">×</button>
+        <p class="cat-label" id="detail-cat"></p>
+        <h2 id="detail-title"></h2>
+        <p id="detail-summary"></p>
+        <div class="tags" id="detail-tags"></div>
+        <a id="detail-link" class="btn btn-primary" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+    </dialog>
+  </main>
+
+  <script>
+    const search = document.getElementById('search') as HTMLInputElement;
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.project'));
+    const count = document.getElementById('count');
+    const empty = document.getElementById('empty');
+    let active = 'All';
+
+    const apply = () => {
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((card) => {
+        const matchCat = active === 'All' || card.dataset.category === active;
+        const matchQ = !q || (card.dataset.search || '').includes(q);
+        const show = matchCat && matchQ;
+        card.hidden = !show;
+        if (show) shown++;
+      });
+      if (count) count.textContent = `${shown} project${shown === 1 ? '' : 's'} shown`;
+      if (empty) empty.hidden = shown !== 0;
+    };
+
+    search.addEventListener('input', apply);
+    filterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        active = b.dataset.filter || 'All';
+        filterBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        apply();
+      })
+    );
+    apply();
+
+    const dialog = document.getElementById('detail') as HTMLDialogElement;
+    const dCat = document.getElementById('detail-cat');
+    const dTitle = document.getElementById('detail-title');
+    const dSummary = document.getElementById('detail-summary');
+    const dTags = document.getElementById('detail-tags');
+    const dLink = document.getElementById('detail-link') as HTMLAnchorElement;
+    const closeBtn = document.getElementById('close-detail');
+
+    document.querySelectorAll<HTMLButtonElement>('.details-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const card = btn.closest<HTMLElement>('.project');
+        if (dCat) dCat.textContent = card?.dataset.category || '';
+        if (dTitle) dTitle.textContent = btn.dataset.title || '';
+        if (dSummary) dSummary.textContent = btn.dataset.summary || '';
+        if (dTags) {
+          dTags.innerHTML = '';
+          (btn.dataset.tags || '').split(', ').forEach((t) => {
+            const s = document.createElement('span');
+            s.className = 'tag';
+            s.textContent = t;
+            dTags.appendChild(s);
+          });
+        }
+        if (dLink) {
+          if (btn.dataset.href) {
+            dLink.href = btn.dataset.href;
+            dLink.textContent = btn.dataset.cta || 'Open';
+            dLink.hidden = false;
+          } else {
+            dLink.hidden = true;
+          }
+        }
+        dialog.showModal();
+      })
+    );
+    closeBtn?.addEventListener('click', () => dialog.close());
+    // click on the backdrop closes the dialog
+    dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  </script>
+
+  <style>
+    .page-title { font-size: clamp(2.6rem, 6vw, 4rem); margin-bottom: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin: 36px 0 14px; }
+    .search { flex: 1 1 320px; max-width: 460px; }
+    .search input {
+      width: 100%; padding: 13px 18px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: border-color 0.2s;
+    }
+    .search input:focus { outline: none; border-color: var(--accent-2); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter[aria-pressed='true'] { background: var(--accent); color: #141414; border-color: var(--accent); }
+    .count { font-size: 0.9rem; min-height: 1.4em; color: var(--muted); }
+
+    .grid-wrap { padding-bottom: 80px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .project { display: flex; flex-direction: column; gap: 14px; }
+    .project[hidden] { display: none; }
+    .cat-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-2); }
+    .project-title { font-size: 1.7rem; }
+    .summary { flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .project-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    .empty { margin-top: 28px; }
+    .empty[hidden] { display: none; }
+
+    .detail {
+      border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text);
+      padding: 0; width: min(560px, 92vw); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+    }
+    .detail::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
+    .detail[open] { animation: pop 0.25s ease; }
+    @keyframes pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+    .detail-inner { padding: 36px; display: flex; flex-direction: column; gap: 16px; position: relative; }
+    .detail h2 { font-size: 2rem; }
+    .detail p { color: var(--muted); }
+    .detail .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .detail .btn { align-self: flex-start; }
+    .detail .btn[hidden] { display: none; }
+    .close {
+      position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 1.3rem; line-height: 1;
+    }
+    .close:hover { border-color: var(--accent-2); color: var(--accent-2); }
+
+    @media (max-width: 640px) { .detail-inner { padding: 28px; } }
+  </style>
+</Layout>

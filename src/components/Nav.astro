@@ -1,70 +1,108 @@
 ---
 import { site } from '../config/site';
+interface Props { current: 'home' | 'projects' | 'contact'; }
+const { current } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const links = [
-  { href: `${base}#about`, label: 'About' },
-  { href: `${base}#work`, label: 'Work' },
-  { href: `${base}#skills`, label: 'Skills' },
+  { key: 'home', href: base, label: 'Home' },
+  { key: 'projects', href: `${base}projects/`, label: 'Projects' },
+  { key: 'contact', href: `${base}contact/`, label: 'Contact' },
 ];
 ---
 <header class="site-header">
   <nav class="container nav" aria-label="Main">
     <a class="logo" href={base}>{site.name}</a>
-    <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu" type="button">
-      <span></span><span></span>
-    </button>
+    <div class="nav-right">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+        <span class="theme-icon" aria-hidden="true">☾</span>
+      </button>
+      <button class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
     <div id="nav-links" class="nav-links">
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      <a class="btn btn-primary nav-cta" href={`${base}#contact`}>Contact</a>
+      {links.map((l) => (
+        <a href={l.href} aria-current={l.key === current ? 'page' : undefined} class:list={[{ active: l.key === current }]}>{l.label}</a>
+      ))}
+      <a class="btn btn-primary nav-cta" href={`${base}contact/`}>Hire me</a>
     </div>
   </nav>
 </header>
 
 <script>
+  const root = document.documentElement;
+  const themeBtn = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  const themeIcon = document.querySelector<HTMLElement>('.theme-icon');
+
+  const applyTheme = (theme: string) => {
+    root.setAttribute('data-theme', theme);
+    const isLight = theme === 'light';
+    themeBtn?.setAttribute('aria-pressed', String(isLight));
+    themeBtn?.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+    if (themeIcon) themeIcon.textContent = isLight ? '☀' : '☾';
+  };
+  applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  themeBtn?.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); } catch {}
+  });
+
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const menu = document.getElementById('nav-links');
+  const closeMenu = () => {
+    toggle?.setAttribute('aria-expanded', 'false');
+    toggle?.setAttribute('aria-label', 'Open menu');
+    menu?.classList.remove('open');
+  };
   toggle?.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!open));
-    toggle.setAttribute('aria-label', open ? 'Open menu' : 'Close menu');
-    menu?.classList.toggle('open', !open);
+    if (open) return closeMenu();
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Close menu');
+    menu?.classList.add('open');
   });
-  menu?.querySelectorAll('a').forEach((a) =>
-    a.addEventListener('click', () => {
-      toggle?.setAttribute('aria-expanded', 'false');
-      toggle?.setAttribute('aria-label', 'Open menu');
-      menu.classList.remove('open');
-    })
-  );
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 </script>
 
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(12, 12, 14, 0.78); backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
   .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-  .logo { font-family: var(--font-display); font-size: 1.4rem; text-decoration: none; color: var(--text); }
-  .nav-links { display: flex; align-items: center; gap: 28px; }
-  .nav-links > a:not(.btn) { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.2s; }
-  .nav-links > a:not(.btn):hover { color: var(--text); }
-  .nav-cta { padding: 10px 20px; font-size: 0.9rem; }
-  .menu-toggle {
-    display: none; background: none; border: 0; cursor: pointer; padding: 8px;
-    flex-direction: column; gap: 6px;
+  .logo { font-family: var(--font-display); font-size: 1.4rem; text-decoration: none; }
+  .nav-right { display: flex; align-items: center; gap: 10px; order: 2; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; display: grid; place-items: center;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
   }
-  .menu-toggle span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; }
+  .icon-btn:hover { border-color: var(--accent-2); color: var(--accent-2); transform: rotate(-8deg); }
+  .theme-icon { font-size: 1.05rem; }
+  .menu-toggle { display: none; flex-direction: column; gap: 5px; }
+  .menu-toggle span { display: block; width: 18px; height: 2px; background: var(--text); border-radius: 2px; }
+  .nav-links { display: flex; align-items: center; gap: 28px; order: 1; margin-left: auto; }
+  .nav-links > a:not(.btn) { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.2s; position: relative; }
+  .nav-links > a:not(.btn):hover, .nav-links > a.active { color: var(--text); }
+  .nav-links > a.active::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--accent-2);
+  }
+  .nav-cta { padding: 10px 20px; font-size: 0.9rem; }
 
   @media (max-width: 760px) {
-    .menu-toggle { display: flex; }
+    .menu-toggle { display: grid; place-items: center; }
+    .nav-right { margin-left: auto; }
     .nav-links {
       display: none; position: absolute; top: 72px; left: 0; right: 0;
       flex-direction: column; align-items: stretch; gap: 0;
-      background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px 24px;
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 24px 24px;
     }
     .nav-links.open { display: flex; }
     .nav-links > a { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .nav-links > a.active::after { display: none; }
     .nav-cta { margin-top: 16px; border: 0; }
   }
 </style>

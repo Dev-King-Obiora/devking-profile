@@ -1,0 +1,106 @@
+---
+const letters = 'Dev King'.split('');
+---
+<div class="intro" id="intro" role="dialog" aria-label="Welcome" aria-modal="true">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <span class="corner tl"></span><span class="corner tr"></span>
+  <span class="corner bl"></span><span class="corner br"></span>
+  <span class="side left"></span><span class="side right"></span>
+  <div class="intro-text">
+    <p class="intro-small">Welcome to</p>
+    <h1 class="intro-name" aria-label="Dev King">
+      {letters.map((l, i) => <span style={`--i:${i}`}>{l === ' ' ? '\u00A0' : l}</span>)}
+    </h1>
+    <p class="intro-small intro-portfolio">Portfolio</p>
+  </div>
+  <button class="skip-intro" type="button" id="skip-intro">Skip intro</button>
+</div>
+
+<noscript><style>.intro { display: none !important; }</style></noscript>
+
+<script>
+  const intro = document.getElementById('intro');
+  const skip = document.getElementById('skip-intro');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try { seen = sessionStorage.getItem('intro-seen') === '1'; } catch {}
+
+  const close = () => {
+    if (!intro || intro.classList.contains('leaving')) return;
+    intro.classList.add('leaving');
+    try { sessionStorage.setItem('intro-seen', '1'); } catch {}
+    setTimeout(() => intro.remove(), 700);
+  };
+
+  if (!intro) {
+    // nothing to do
+  } else if (seen || reduce) {
+    intro.remove();
+  } else {
+    skip?.addEventListener('click', close);
+    setTimeout(close, 3800);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  }
+</script>
+
+<style>
+  .intro {
+    position: fixed; inset: 0; z-index: 300; background: var(--bg);
+    display: grid; place-items: center; overflow: hidden;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .intro.leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--accent-2) 18%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--accent-2) 18%, transparent) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at center, #000 30%, transparent 75%);
+    animation: gridFade 2.4s ease forwards; opacity: 0;
+  }
+  @keyframes gridFade { to { opacity: 0.9; } }
+
+  .corner { position: absolute; width: 90px; height: 90px; border-color: var(--accent-2); border-style: solid; border-width: 0; opacity: 0; animation: cornerIn 0.9s 0.2s cubic-bezier(0.2, 0, 0, 1) forwards; }
+  .corner.tl { top: 28px; left: 28px; border-top-width: 2px; border-left-width: 2px; }
+  .corner.tr { top: 28px; right: 28px; border-top-width: 2px; border-right-width: 2px; }
+  .corner.bl { bottom: 28px; left: 28px; border-bottom-width: 2px; border-left-width: 2px; }
+  .corner.br { bottom: 28px; right: 28px; border-bottom-width: 2px; border-right-width: 2px; }
+  @keyframes cornerIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+  .side { position: absolute; top: 50%; width: 2px; height: 0; background: linear-gradient(var(--accent-2), transparent); animation: sideDraw 1.2s 0.4s ease forwards; }
+  .side.left { left: 28px; transform: translateY(-50%); }
+  .side.right { right: 28px; transform: translateY(-50%); background: linear-gradient(var(--accent), transparent); }
+  @keyframes sideDraw { to { height: 42vh; } }
+
+  .intro-text { text-align: center; padding: 0 20px; }
+  .intro-small {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase;
+    letter-spacing: 0.4em; font-size: clamp(0.8rem, 1.6vw, 1rem); color: var(--accent-2);
+    opacity: 0; animation: fadeUp 0.8s 0.5s ease forwards;
+  }
+  .intro-portfolio { animation-delay: 2.1s; color: var(--muted); }
+  .intro-name {
+    font-size: clamp(3.4rem, 13vw, 9.5rem); font-weight: 700; line-height: 1.25; margin: 14px 0 10px;
+    letter-spacing: -0.02em; display: flex; justify-content: center; flex-wrap: wrap;
+  }
+  .intro-name span {
+    display: inline-block; padding: 0 0.04em 0.14em; opacity: 0; transform: translateY(60%) rotateX(-70deg);
+    animation: letterIn 0.7s cubic-bezier(0.2, 0, 0, 1) forwards;
+    animation-delay: calc(0.9s + var(--i) * 0.07s);
+    background: linear-gradient(135deg, var(--text) 30%, var(--accent) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  @keyframes letterIn { to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .skip-intro {
+    position: absolute; bottom: 32px; right: 50%; transform: translateX(50%);
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    padding: 9px 18px; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .skip-intro:hover { border-color: var(--accent-2); color: var(--accent-2); }
+
+  @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+</style>

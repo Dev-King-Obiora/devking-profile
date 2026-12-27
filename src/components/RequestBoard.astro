@@ -15,7 +15,7 @@ import { site } from '../config/site';
   </div>
   <p class="board-error" id="board-error" role="alert" hidden></p>
   <div class="board-actions">
-    <button class="btn btn-primary btn-small" type="button" id="board-wa">Send to WhatsApp</button>
+    <a class="btn btn-primary btn-small" href="#" id="board-wa" target="_blank" rel="noopener noreferrer">Send to WhatsApp <span class="sr-only">(opens in a new tab)</span></a>
     <button class="btn btn-ghost btn-small" type="button" id="board-mail">Send by email</button>
   </div>
   <p class="ack" id="board-ack" role="status" aria-live="polite" hidden></p>
@@ -27,7 +27,7 @@ import { site } from '../config/site';
   const idea = document.getElementById('board-idea') as HTMLTextAreaElement;
   const err = document.getElementById('board-error') as HTMLElement;
   const ack = document.getElementById('board-ack') as HTMLElement;
-  const waBtn = document.getElementById('board-wa') as HTMLButtonElement;
+  const waBtn = document.getElementById('board-wa') as HTMLAnchorElement;
   const mailBtn = document.getElementById('board-mail') as HTMLButtonElement;
 
   const message = () => {
@@ -52,15 +52,11 @@ import { site } from '../config/site';
     ack.hidden = false;
   };
 
-  waBtn.addEventListener('click', () => {
-    if (!validate()) return;
-    const win = window.open(`https://wa.me/${root.dataset.wa}?text=${encodeURIComponent(message())}`, '_blank', 'noopener');
-    if (win) {
-      showAck();
-    } else {
-      err.textContent = 'Your browser blocked the WhatsApp window. Allow pop-ups, or send by email instead.';
-      err.hidden = false;
-    }
+  // A plain link opened by a tap is never blocked as a pop-up.
+  waBtn.addEventListener('click', (e) => {
+    if (!validate()) { e.preventDefault(); return; }
+    waBtn.href = `https://wa.me/${root.dataset.wa}?text=${encodeURIComponent(message())}`;
+    showAck();
   });
   mailBtn.addEventListener('click', () => {
     if (!validate()) return;

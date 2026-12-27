@@ -2,7 +2,7 @@
 import { site } from '../config/site';
 ---
 <div class="chat" id="chat" data-wa={site.whatsappNumber} data-email={site.email}>
-  <div class="chat-head">
+  <div class="chat-head tech-label-inline">
     <span class="status-dot" aria-hidden="true"></span>
     <span>Dev · usually replies within a day</span>
   </div>
@@ -129,6 +129,9 @@ import { site } from '../config/site';
     mail.href = `mailto:${email}?subject=${encodeURIComponent(`Portfolio: ${state.topic} from ${state.name}`)}&body=${encodeURIComponent(message)}`;
     const restart = el('button', 'btn btn-ghost', 'Start over') as HTMLButtonElement;
     restart.type = 'button';
+    const acknowledge = () => bubble(`Thank you, ${state.name}. Your message has been sent to Dev. Expect a reply soon.`, 'bot');
+    wa.addEventListener('click', acknowledge);
+    mail.addEventListener('click', acknowledge);
     restart.addEventListener('click', restartChat);
     if (state.channel === 'Email') row.append(mail, wa, restart);
     else row.append(wa, mail, restart);
@@ -158,6 +161,7 @@ import { site } from '../config/site';
   .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); animation: ping 2s ease-out infinite; }
   @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); } 80%, 100% { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); } }
 
+  .chat { min-width: 0; }
   .chat-log { flex: 1; padding: 22px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 460px; }
   .bubble {
     max-width: 86%; padding: 12px 16px; border-radius: 16px; font-size: 0.97rem; line-height: 1.5;
@@ -173,9 +177,10 @@ import { site } from '../config/site';
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   .chat-composer { padding: 16px 20px 20px; border-top: 1px solid var(--border); background: var(--surface); }
-  .composer-row { display: flex; gap: 10px; align-items: flex-end; }
+  .composer-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+  .composer-row .btn { flex: 0 0 auto; }
   .composer-row input, .composer-row textarea {
-    flex: 1; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    flex: 1 1 180px; min-width: 0; width: 100%; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
     border-radius: 12px; padding: 12px 14px; font: inherit; resize: vertical; min-height: 46px; transition: border-color 0.2s;
   }
   .composer-row textarea { min-height: 90px; }
@@ -183,5 +188,7 @@ import { site } from '../config/site';
   .composer-options { display: flex; flex-wrap: wrap; gap: 10px; }
   .option { cursor: pointer; }
   .option:hover { border-color: var(--accent-2); color: var(--accent-2); }
-  .send-row .btn { flex: 1 1 auto; }
+  .send-row { flex-wrap: wrap; }
+  .send-row .btn { flex: 1 1 140px; text-align: center; }
+  .tech-label-inline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; letter-spacing: 0.04em; }
 </style>

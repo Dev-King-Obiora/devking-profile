@@ -1,7 +1,8 @@
 ---
 import { estimates, rates } from '../config/site';
 ---
-<div class="estimator card" id="estimator" data-estimates={JSON.stringify(estimates)} data-usd={rates.usdPerNgn} data-eur={rates.eurPerNgn} data-asof={rates.asOf}>
+<div class="estimator card tech" id="estimator" data-estimates={JSON.stringify(estimates)} data-usd={rates.usdPerNgn} data-eur={rates.eurPerNgn} data-asof={rates.asOf}>
+  <p class="tech-label">estimator</p>
   <h2 class="est-title">Project estimator</h2>
   <p class="est-lead">Pick the kind of project to see a starting price. The final quote depends on the product.</p>
   <label class="est-label" for="est-type">Project type</label>
@@ -50,12 +51,13 @@ import { estimates, rates } from '../config/site';
     result.append(title, list);
     note.textContent = `Exchange rates as of ${root.dataset.asof}. Final price depends on the product.`;
   };
-  select.addEventListener('change', render);
+  select.addEventListener('change', () => { render(); result.classList.remove('scan'); void result.offsetWidth; result.classList.add('scan'); });
   render();
 </script>
 
 <style is:global>
   .estimator { padding: 32px; }
+  .est-result { min-width: 0; }
   .estimator:hover { transform: none; box-shadow: none; }
   .est-title { font-size: 1.8rem; margin-bottom: 8px; }
   .est-lead { margin-bottom: 22px; font-size: 0.97rem; }

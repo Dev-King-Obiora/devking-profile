@@ -1,0 +1,75 @@
+---
+import { estimates, rates } from '../config/site';
+---
+<div class="estimator card" id="estimator" data-estimates={JSON.stringify(estimates)} data-usd={rates.usdPerNgn} data-eur={rates.eurPerNgn} data-asof={rates.asOf}>
+  <h2 class="est-title">Project estimator</h2>
+  <p class="est-lead">Pick the kind of project to see a starting price. The final quote depends on the product.</p>
+  <label class="est-label" for="est-type">Project type</label>
+  <select id="est-type" class="est-select">
+    {estimates.map((e, i) => <option value={i}>{e.name}</option>)}
+  </select>
+  <div class="est-result" id="est-result" aria-live="polite"></div>
+  <p class="est-note" id="est-note"></p>
+</div>
+
+<script>
+  const root = document.getElementById('estimator') as HTMLElement;
+  const select = document.getElementById('est-type') as HTMLSelectElement;
+  const result = document.getElementById('est-result') as HTMLElement;
+  const note = document.getElementById('est-note') as HTMLElement;
+  const items: { name: string; min: number; max: number }[] = JSON.parse(root.dataset.estimates || '[]');
+  const usd = Number(root.dataset.usd);
+  const eur = Number(root.dataset.eur);
+
+  const ngn = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 });
+  const fmt = (code: string, v: number) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(Math.round(v / 10) * 10);
+  const range = (min: number, max: number, conv: (n: number) => string) =>
+    min === max ? `About ${conv(min)}` : `${conv(min)} – ${conv(max)}`;
+
+  const render = () => {
+    const item = items[Number(select.value)];
+    if (!item) return;
+    const n = (v: number) => ngn.format(v);
+    const d = (v: number) => fmt('USD', v * usd);
+    const e = (v: number) => fmt('EUR', v * eur);
+    result.innerHTML = '';
+    const title = document.createElement('p');
+    title.className = 'est-name';
+    title.textContent = item.name;
+    const list = document.createElement('dl');
+    list.className = 'est-list';
+    [['Naira', range(item.min, item.max, n)], ['US Dollars', range(item.min, item.max, d)], ['Euros', range(item.min, item.max, e)]].forEach(([label, value]) => {
+      const row = document.createElement('div');
+      row.className = 'est-row';
+      const dt = document.createElement('dt'); dt.textContent = label;
+      const dd = document.createElement('dd'); dd.textContent = value;
+      row.append(dt, dd);
+      list.appendChild(row);
+    });
+    result.append(title, list);
+    note.textContent = `Exchange rates as of ${root.dataset.asof}. Final price depends on the product.`;
+  };
+  select.addEventListener('change', render);
+  render();
+</script>
+
+<style is:global>
+  .estimator { padding: 32px; }
+  .estimator:hover { transform: none; box-shadow: none; }
+  .est-title { font-size: 1.8rem; margin-bottom: 8px; }
+  .est-lead { margin-bottom: 22px; font-size: 0.97rem; }
+  .est-label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 8px; color: var(--text); }
+  .est-select {
+    width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font: inherit; margin-bottom: 22px;
+  }
+  .est-select:focus { outline: none; border-color: var(--accent-2); }
+  .est-result { overflow-x: auto; }
+  .est-name { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 14px; color: var(--text); }
+  .est-list { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .est-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  .est-row dt { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .est-row dd { margin: 0; color: var(--text); font-weight: 600; font-size: 1.05rem; text-align: right; }
+  .est-note { margin-top: 14px; font-size: 0.85rem; }
+</style>

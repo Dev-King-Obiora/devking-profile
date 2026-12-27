@@ -1,6 +1,6 @@
 <div class="local-time reveal" aria-live="off">
   <span class="pulse" aria-hidden="true"></span>
-  <span class="lt-label">Lagos, Nigeria</span>
+  <span class="lt-label">Lagos</span>
   <time id="lagos-time" class="lt-time" datetime="">--:--:--</time>
   <span class="lt-badge">Open to opportunities</span>
 </div>
@@ -20,15 +20,15 @@
 
 <style>
   .local-time {
-    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px;
-    padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border);
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 6px 12px; max-width: fit-content; gap: 8px; border-radius: 999px; border: 1px solid var(--border);
     background: color-mix(in srgb, var(--surface) 85%, transparent); margin-bottom: 24px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem;
   }
   .pulse { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; animation: ping 2s ease-out infinite; }
   @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); } 80%, 100% { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); } }
   .lt-label { color: var(--muted); }
   .lt-time { color: var(--accent-2); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .lt-badge { color: var(--accent); border-left: 1px solid var(--border); padding-left: 12px; }
-  @media (max-width: 860px) { .local-time { justify-content: center; } }
+  .lt-badge { color: var(--accent); border-left: 1px solid var(--border); padding-left: 10px; }
+  @media (max-width: 860px) { .local-time { margin-left: auto; margin-right: auto; } }
 </style>

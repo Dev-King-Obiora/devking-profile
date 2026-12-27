@@ -1,11 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { projects } from '../config/site';
+import BackLink from '../components/BackLink.astro';
 const filters = ['All', 'Frontend', 'Full-Stack', 'Backend'];
 ---
 <Layout title="Projects · Dev King" description="Selected projects by Dev King, a full-stack developer." current="projects">
   <main id="main">
     <section class="page-hero container">
+      <BackLink fallback={import.meta.env.BASE_URL} />
       <p class="eyebrow">Portfolio</p>
       <h1 class="page-title">Projects</h1>
       <p class="section-lead">Search by name or technology, or filter by the kind of work. Open any card for details.</p>

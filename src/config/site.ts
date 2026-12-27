@@ -73,3 +73,19 @@ export const snippets: { label: string; code: string }[] = [
   },
 ];
 
+
+// Exchange rates (1 naira in each currency). Update these when you change prices.
+// Source: Wise mid-market rates, last saved October 2026.
+export const rates = {
+  usdPerNgn: 0.0006812,
+  eurPerNgn: 0.0006556,
+  asOf: 'October 2026',
+};
+
+// Starting points in naira. Final prices depend on the product.
+export const estimates: { name: string; min: number; max: number }[] = [
+  { name: 'Landing page', min: 500000, max: 500000 },
+  { name: 'Web app', min: 1000000, max: 3000000 },
+  { name: 'Backend API', min: 5000000, max: 10000000 },
+  { name: 'Application', min: 5000000, max: 10000000 },
+];

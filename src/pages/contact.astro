@@ -1,12 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ContactChat from '../components/ContactChat.astro';
+import Estimator from '../components/Estimator.astro';
+import RequestBoard from '../components/RequestBoard.astro';
+import BackLink from '../components/BackLink.astro';
 import { site, skills } from '../config/site';
 const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(site.whatsappMessage)}`;
 ---
 <Layout title="Contact · Dev King" description="Get in touch with Dev King by chat, WhatsApp or email." current="contact">
   <main id="main">
     <section class="page-hero container">
+      <BackLink fallback={import.meta.env.BASE_URL} />
       <p class="eyebrow">Get in touch</p>
       <h1 class="page-title">Let's build something great.</h1>
       <p class="section-lead">Start a quick conversation below, or message me directly on WhatsApp or email. I usually reply within a day.</p>
@@ -42,6 +46,11 @@ const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURICompo
 
       <ContactChat />
     </section>
+
+    <section class="container tools-grid">
+      <Estimator />
+      <RequestBoard />
+    </section>
   </main>
 
   <script define:vars={{ skills }}>
@@ -76,6 +85,7 @@ const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURICompo
     .skill-detail { padding: 22px; }
     .skill-detail:hover { transform: none; box-shadow: none; }
     .skill-name { font-family: var(--font-display); font-size: 1.3rem; color: var(--text); margin-bottom: 6px; }
-    @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; gap: 40px; } }
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding-bottom: 96px; align-items: start; }
+    @media (max-width: 860px) { .contact-grid, .tools-grid { grid-template-columns: 1fr; gap: 40px; } }
   </style>
 </Layout>

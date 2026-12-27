@@ -1,0 +1,72 @@
+---
+import { site } from '../config/site';
+---
+<div class="card board" id="board" data-wa={site.whatsappNumber} data-email={site.email}>
+  <h2 class="board-title">Request board</h2>
+  <p class="board-lead">Have an idea or a project in mind? Write it down and send it straight to me.</p>
+  <div class="field">
+    <label for="board-name">Your name</label>
+    <input id="board-name" type="text" autocomplete="name" maxlength="60" />
+  </div>
+  <div class="field">
+    <label for="board-idea">Your idea</label>
+    <textarea id="board-idea" rows="4" maxlength="800" placeholder="For example: a booking site for my salon, with WhatsApp reminders"></textarea>
+  </div>
+  <p class="board-error" id="board-error" role="alert" hidden></p>
+  <div class="board-actions">
+    <button class="btn btn-primary btn-small" type="button" id="board-wa">Send to WhatsApp</button>
+    <button class="btn btn-ghost btn-small" type="button" id="board-mail">Send by email</button>
+  </div>
+</div>
+
+<script>
+  const root = document.getElementById('board') as HTMLElement;
+  const name = document.getElementById('board-name') as HTMLInputElement;
+  const idea = document.getElementById('board-idea') as HTMLTextAreaElement;
+  const err = document.getElementById('board-error') as HTMLElement;
+  const waBtn = document.getElementById('board-wa') as HTMLButtonElement;
+  const mailBtn = document.getElementById('board-mail') as HTMLButtonElement;
+
+  const message = () => {
+    const who = name.value.trim() || 'Someone';
+    return `New project idea from ${who}:\n\n${idea.value.trim()}`;
+  };
+  const validate = () => {
+    if (!idea.value.trim()) {
+      err.textContent = 'Please write your idea first.';
+      err.hidden = false;
+      idea.focus();
+      return false;
+    }
+    err.hidden = true;
+    return true;
+  };
+
+  waBtn.addEventListener('click', () => {
+    if (!validate()) return;
+    window.open(`https://wa.me/${root.dataset.wa}?text=${encodeURIComponent(message())}`, '_blank', 'noopener');
+  });
+  mailBtn.addEventListener('click', () => {
+    if (!validate()) return;
+    const subject = encodeURIComponent(`Project idea from ${name.value.trim() || 'a visitor'}`);
+    window.location.href = `mailto:${root.dataset.email}?subject=${subject}&body=${encodeURIComponent(message())}`;
+  });
+</script>
+
+<style>
+  .board { padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+  .board:hover { transform: none; box-shadow: none; }
+  .board-title { font-size: 1.8rem; }
+  .board-lead { font-size: 0.97rem; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label { font-size: 0.9rem; font-weight: 500; color: var(--text); }
+  .field input, .field textarea {
+    color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font: inherit; transition: border-color 0.2s;
+  }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent-2); }
+  .field textarea { resize: vertical; min-height: 110px; }
+  .board-error { color: var(--danger); font-size: 0.92rem; }
+  .board-error[hidden] { display: none; }
+  .board-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

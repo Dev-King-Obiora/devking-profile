@@ -1,0 +1,17 @@
+---
+import { skills } from '../config/site';
+---
+<section id="skills" class="section">
+  <div class="container">
+    <p class="eyebrow">Skills</p>
+    <h2 class="section-title">Tools I work with</h2>
+    <div class="skill-list">
+      {skills.map((s) => <span class="tag skill">{s}</span>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .skill-list { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .skill { font-size: 0.95rem; padding: 10px 20px; }
+</style>

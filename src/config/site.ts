@@ -1,5 +1,4 @@
-// Central place for personal details and service keys.
-// EmailJS: only the PUBLIC key, service ID and template ID belong here. Never the private key.
+// Central place for personal details.
 export const site = {
   name: 'Dev King',
   role: 'Full-Stack Developer',
@@ -11,12 +10,6 @@ export const site = {
     instagram: 'https://www.instagram.com/dekingobiora',
     x: 'https://x.com/KingStudyJP',
   },
-};
-
-export const emailjs = {
-  publicKey: 'YOUR_EMAILJS_PUBLIC_KEY',
-  serviceId: 'YOUR_EMAILJS_SERVICE_ID',
-  templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
 };
 
 export type Category = 'Frontend' | 'Full-Stack' | 'Backend';

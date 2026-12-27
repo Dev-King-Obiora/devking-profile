@@ -11,8 +11,7 @@ Personal portfolio built with [Astro](https://astro.build), deployed to GitHub P
 
 ## Configure
 - Personal details, projects and skills: `src/config/site.ts`
-- Contact form: add your EmailJS public key, service ID and template ID in `src/config/site.ts`.
-  Only the public key goes here. Never commit the private key.
+- Contact: visitors chat with you on the Contact page, which opens WhatsApp or email with their message filled in.
 
 ## Deploy
 Pushes to `main` build and deploy automatically via `.github/workflows/deploy.yml`.

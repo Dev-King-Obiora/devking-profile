@@ -1,15 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ContactForm from '../components/ContactForm.astro';
+import ContactChat from '../components/ContactChat.astro';
 import { site, skills } from '../config/site';
 const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(site.whatsappMessage)}`;
 ---
-<Layout title="Contact · Dev King" description="Get in touch with Dev King by form, WhatsApp or email." current="contact">
+<Layout title="Contact · Dev King" description="Get in touch with Dev King by chat, WhatsApp or email." current="contact">
   <main id="main">
     <section class="page-hero container">
       <p class="eyebrow">Get in touch</p>
       <h1 class="page-title">Let's build something great.</h1>
-      <p class="section-lead">Send a message with the form, chat on WhatsApp, or email me directly. I usually reply within a day.</p>
+      <p class="section-lead">Start a quick conversation below, or message me directly on WhatsApp or email. I usually reply within a day.</p>
     </section>
 
     <section class="container contact-grid">
@@ -33,14 +33,14 @@ const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURICompo
               <button class="tag skill-btn" type="button" data-index={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.name}</button>
             ))}
           </div>
-          <div class="skill-detail card" id="skill-detail" aria-live="polite">
+          <div class="skill-detail card" aria-live="polite">
             <p class="skill-name" id="skill-name">{skills[0].name}</p>
             <p id="skill-use">{skills[0].use}</p>
           </div>
         </div>
       </div>
 
-      <ContactForm />
+      <ContactChat />
     </section>
   </main>
 
@@ -60,7 +60,7 @@ const whatsappHref = `https://wa.me/${site.whatsappNumber}?text=${encodeURICompo
 
   <style>
     .page-title { font-size: clamp(2.6rem, 6vw, 4rem); margin-bottom: 14px; }
-    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; padding-bottom: 80px; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: start; padding-bottom: 80px; }
     .direct { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
     .email-line { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent-2); margin-bottom: 22px; }
     .socials { list-style: none; padding: 0; margin: 0 0 40px; display: flex; gap: 24px; flex-wrap: wrap; }

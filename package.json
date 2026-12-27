@@ -9,7 +9,6 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
     "astro": "^5.18.2"
   }
 }
